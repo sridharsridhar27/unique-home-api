@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Same category keys the public site uses
+enum Category {
+  cleaning
+  technical
+  shifting
+  pest
+  build
+  rental
+  events
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String   @default("Admin")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+/// One before/after job in the gallery
+model GalleryItem {
+  id        String   @id @default(cuid())
+  category  Category
+  /// the site's service id, e.g. "bathroom", "termite", "tiles" (optional)
+  serviceId String?
+  titleEn   String
+  titleTa   String?
+  /// town, e.g. "Tirupattur"
+  location  String?
+  /// R2 object keys (not full URLs), e.g. "gallery/ckx.../before.webp"
+  beforeKey String
+  afterKey  String
+  published Boolean  @default(false)
+  /// show in the home page gallery section
+  featured  Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, category, sortOrder])
+  @@index([featured, sortOrder])
+}
